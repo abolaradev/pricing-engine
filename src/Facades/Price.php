@@ -11,6 +11,6 @@ class Price extends Facade
 {
     protected static function getFacadeAccessor(): string
     {
-        return \Abolaradev\price\Price::class;
+        return \Abolaradev\Price\Price::class;
     }
 }
