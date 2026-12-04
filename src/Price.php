@@ -5,6 +5,7 @@ namespace Abolaradev\Price;
 use Abolaradev\Price\Enums\Currency;
 use Abolaradev\Price\Services\NumericInputValidator;
 use Abolaradev\Price\Services\PriceCalculations;
+use Brick\Math\RoundingMode;
 use Brick\Money\Context\CustomContext;
 use Brick\Money\Money;
 
@@ -24,10 +25,13 @@ class Price
     {
         $amount = NumericInputValidator::validate($amount);
         $currency = is_null($currency) ? config('price.currency') : $currency;
+        $scale = config('price.scale');
+        $rounding_mode = config('price.rounding_mode');
         $amount = Money::of(
             amount: $amount,
             currency: $currency->value,
-            context: new CustomContext(10)
+            context: new CustomContext($scale),
+            roundingMode: $rounding_mode
         );
 
         return app(PriceCalculations::class,[

@@ -37,7 +37,8 @@ class PriceInteractions
 
         if(str_ends_with($value, '%')){
            $value = $this->toPercent($value);
-           $value = $this->amount->multipliedBy($value);
+           $rounding_mode = config('price.rounding_mode');
+           $value = $this->amount->multipliedBy($value,$rounding_mode);
         }
 
         $this->amount = match($operation) {
@@ -67,8 +68,8 @@ class PriceInteractions
      *
      * @return Money
      */
-    public function calculate(): Money
+    public function calculate(): string
     {
-        return  $this->amount;
+        return (string) $this->amount;
     }
 }
