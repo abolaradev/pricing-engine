@@ -24,11 +24,18 @@ class PriceInteractions
      * @param mixed $value The adjustment value or percentage.
      * @param PriceOperationDirection $operation The direction of the adjustment.
      *
+     * @throws \Abolaradev\Price\Exceptions\InvalidNumericInputException If the given value is not a valid numeric or percentage input.
+     * 
      * @return static
      */
     protected function applyAdjustment(mixed $value,PriceOperationDirection $operation): static
     {
-        if(is_string($value) && str_ends_with($value, '%')){
+        $value = NumericInputValidator::validate(
+            value: $value,
+            withPercentageRule: true
+        );
+
+        if(str_ends_with($value, '%')){
            $value = $this->toPercent($value);
            $value = $this->amount->multipliedBy($value);
         }
