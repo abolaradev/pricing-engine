@@ -16,9 +16,14 @@ use Brick\Money\Money;
 class PriceInteractions
 {
     /**
-     * The current calculated price.
+     * The original base price used for price calculations.
      */
-    private Money $price;
+    private Money $basePrice;
+
+    /**
+     * The final calculated price after applying all price adjustments.
+     */
+    private Money $finalPrice;
 
     /**
      * The price configuration options.
@@ -43,9 +48,10 @@ class PriceInteractions
     public function __construct(array $priceOptions)
     {
         $this->priceOptions = $priceOptions;
-        $this->price = $this->toMoney($this->priceOptions['amount']);
+        $this->basePrice = $this->toMoney($this->priceOptions['amount']);
+        $this->finalPrice = $this->basePrice;
         $this->priceBreakdownCollection = PriceBreakdownCollection::make();
-        $this->addToPriceBreakdownCollection(PriceOperationType::INITIAL_PRICE, $this->price);
+        $this->addToPriceBreakdownCollection(PriceOperationType::INITIAL_PRICE, $this->basePrice);
     }
 
     /**
@@ -69,14 +75,14 @@ class PriceInteractions
         if(str_ends_with($value, '%')){
            $value = $this->toPercent($value);
            $rounding_mode = $this->priceOptions['roundingMode'];
-           $value = $this->price->multipliedBy($value,$rounding_mode);
+           $value = $this->basePrice->multipliedBy($value,$rounding_mode);
         }else{
             $value = $this->toMoney($value);
         }
 
-        $this->price = match($operation) {
-            PriceOperationDirection::INCREASE => $this->price->plus($value),
-            PriceOperationDirection::DECREASE => $this->price->minus($value)
+        $this->finalPrice = match($operation) {
+            PriceOperationDirection::INCREASE => $this->finalPrice->plus($value),
+            PriceOperationDirection::DECREASE => $this->finalPrice->minus($value)
         };
 
         $this->addToPriceBreakdownCollection($key,$value);
@@ -139,7 +145,7 @@ class PriceInteractions
      */
     private function finalPrice(): void
     {
-        $this->addToPriceBreakdownCollection(PriceOperationType::FINAL_PRICE,$this->price);
+        $this->addToPriceBreakdownCollection(PriceOperationType::FINAL_PRICE,$this->finalPrice);
     }
 
     /**
