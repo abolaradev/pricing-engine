@@ -3,6 +3,7 @@
 namespace Abolaradev\Price\Services;
 
 use Abolaradev\Price\Enums\PriceOperationDirection;
+use Abolaradev\Price\Enums\PriceOperationType;
 
 class PriceCalculations extends PriceInteractions
 {
@@ -15,7 +16,12 @@ class PriceCalculations extends PriceInteractions
      */
     public function tax(mixed $value): static
     {
-        return $this->applyAdjustment($value,PriceOperationDirection::INCREASE);
+        return $this->applyAdjustment(
+            key: PriceOperationType::TAX,
+            value: $value,
+            operation: PriceOperationDirection::INCREASE
+        
+        );
     }
 
     /**
@@ -27,7 +33,12 @@ class PriceCalculations extends PriceInteractions
      */
     public function fee(mixed $value): static
     {
-        return $this->applyAdjustment($value,PriceOperationDirection::INCREASE);
+         return $this->applyAdjustment(
+            key: PriceOperationType::FEE,
+            value: $value,
+            operation: PriceOperationDirection::INCREASE
+        
+        );
     }
 
     /**
@@ -39,7 +50,12 @@ class PriceCalculations extends PriceInteractions
      */
     public function profit(mixed $value): static
     {
-        return $this->applyAdjustment($value,PriceOperationDirection::INCREASE);
+        return $this->applyAdjustment(
+            key: PriceOperationType::PROFIT,
+            value: $value,
+            operation: PriceOperationDirection::INCREASE
+        
+        );
     }
 
     /**
@@ -51,7 +67,12 @@ class PriceCalculations extends PriceInteractions
      */
     public function shippingCost(mixed $value): static
     {
-        return $this->applyAdjustment($value,PriceOperationDirection::INCREASE);
+        return $this->applyAdjustment(
+            key: PriceOperationType::SHIPPING_COST,
+            value: $value,
+            operation: PriceOperationDirection::INCREASE
+        
+        );
     }
 
     /**
@@ -63,7 +84,12 @@ class PriceCalculations extends PriceInteractions
      */
     public function discount(mixed $value): static
     {
-        return $this->applyAdjustment($value,PriceOperationDirection::DECREASE);
+        return $this->applyAdjustment(
+            key: PriceOperationType::DISCOUNT,
+            value: $value,
+            operation: PriceOperationDirection::INCREASE
+        
+        );
     }
 
     /**
@@ -73,9 +99,14 @@ class PriceCalculations extends PriceInteractions
      *
      * @return static
      */
-    public function increase(mixed $value): static
+    public function increase(string $key,mixed $value): static
     {
-        return $this->applyAdjustment($value,PriceOperationDirection::INCREASE);
+        return $this->applyAdjustment(
+            key: $key,
+            value: $value,
+            operation: PriceOperationDirection::INCREASE
+        
+        );
     }
 
     /**
@@ -85,8 +116,13 @@ class PriceCalculations extends PriceInteractions
      *
      * @return static
      */
-    public function decrease(mixed $value): static
+    public function decrease(string $key,mixed $value): static
     {
-        return $this->applyAdjustment($value,PriceOperationDirection::DECREASE);
+        return $this->applyAdjustment(
+            key: $key,
+            value: $value,
+            operation: PriceOperationDirection::INCREASE
+        
+        );
     }
 }
