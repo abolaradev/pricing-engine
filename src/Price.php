@@ -2,40 +2,63 @@
 
 namespace Abolaradev\Price;
 
-use Abolaradev\Price\Enums\Currency;
 use Abolaradev\Price\Services\NumericInputValidator;
 use Abolaradev\Price\Services\PriceCalculations;
-use Brick\Math\RoundingMode;
+use Abolaradev\Price\Services\PriceOptions;
 use Brick\Money\Context\CustomContext;
 use Brick\Money\Money;
 
+/**
+ *
+ * Provides the main entry point for creating price options
+ * and initializing price calculations.
+ */
 class Price
-{    
+{
     /**
-     * Create a new price calculation instance.
+     * Create a new price options instance.
      *
-     * @param mixed $amount The initial price amount. 
-     * @param mixed $currency The currency used for the calculation.
-     * 
-     * @throws \Abolaradev\Price\Exceptions\InvalidNumericInputException If the given value is not a valid numeric or percentage input.
-     * 
-     * @return \Abolaradev\Price\Services\PriceCalculations
+     * Validates the given amount and creates a PriceOptions
+     * instance with the default configuration.
+     *
+     * @param mixed $amount The initial price amount.
+     * @return PriceOptions
+     *
+     * @throws \Abolaradev\Price\Exceptions\InvalidNumericInputException
      */
-    public function of(mixed $amount , ?Currency $currency = null): PriceCalculations
+    public function of(mixed $amount): PriceOptions
     {
         $amount = NumericInputValidator::validate($amount);
-        $currency = is_null($currency) ? config('price.currency') : $currency;
-        $scale = config('price.scale');
-        $rounding_mode = config('price.rounding_mode');
-        $amount = Money::of(
-            amount: $amount,
-            currency: $currency->value,
-            context: new CustomContext($scale),
-            roundingMode: $rounding_mode
+
+        return app(PriceOptions::class, [
+            'amount' => $amount
+        ]);
+    }
+
+    /**
+     * Initialize the price calculation process.
+     *
+     * Converts the given price options into a Money instance
+     * using the configured currency, scale, and rounding mode,
+     * then creates a PriceCalculations instance.
+     *
+     * @param PriceOptions $priceOptions The price configuration options.
+     * 
+     * @return PriceCalculations
+     */
+    public function calculate(PriceOptions $priceOptions): PriceCalculations
+    {
+        $priceOptionsToArray = $priceOptions->toArray();
+
+        $price = Money::of(
+            amount: $priceOptionsToArray['amount'],
+            currency: $priceOptionsToArray['currency']->value,
+            context: new CustomContext($priceOptionsToArray['scale']),
+            roundingMode: $priceOptionsToArray['roundingMode']
         );
 
-        return app(PriceCalculations::class,[
-            'amount' => $amount
+        return app(PriceCalculations::class, [
+            'price' => $price
         ]);
     }
 }
