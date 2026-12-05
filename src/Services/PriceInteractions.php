@@ -2,21 +2,51 @@
 
 namespace Abolaradev\Price\Services;
 
+use Abolaradev\Price\Collections\PriceBreakdownCollection;
+use Abolaradev\Price\Data\PriceBreakdown;
 use Abolaradev\Price\Enums\PriceOperationDirection;
+use Abolaradev\Price\Enums\PriceOperationType;
 use Brick\Math\BigDecimal;
+use Brick\Money\Context\CustomContext;
 use Brick\Money\Money;
 
+/**
+ * Handles price adjustments and manages the price breakdown during calculations.
+ */ 
 class PriceInteractions
 {
     /**
-     * Create a new PriceInteractions instance.
-     *
-     * @param Money $amount The initial price amount.
-     *
-     * @return void
+     * The current calculated price.
      */
-    public function __construct(private Money $amount)
-    {}
+    private Money $price;
+
+    /**
+     * The price configuration options.
+     *
+     * @var array
+     */
+    private array $priceOptions;
+
+    /**
+     * The collection of price components and their breakdown.
+     */
+    private PriceBreakdownCollection $priceBreakdownCollection;
+
+    /**
+     * Create a new price interactions instance.
+     *
+     * Initializes the price using the provided options
+     * and records the initial price in the breakdown collection.
+     *
+     * @param array $priceOptions The price configuration options.
+     */
+    public function __construct(array $priceOptions)
+    {
+        $this->priceOptions = $priceOptions;
+        $this->price = $this->toMoney($this->priceOptions['amount']);
+        $this->priceBreakdownCollection = PriceBreakdownCollection::make();
+        $this->addToPriceBreakdownCollection(PriceOperationType::INITIAL_PRICE, $this->price);
+    }
 
     /**
      * Apply a price adjustment based on the specified direction.
@@ -25,26 +55,31 @@ class PriceInteractions
      * @param PriceOperationDirection $operation The direction of the adjustment.
      *
      * @throws \Abolaradev\Price\Exceptions\InvalidNumericInputException If the given value is not a valid numeric or percentage input.
-     * 
+     *
      * @return static
      */
-    protected function applyAdjustment(mixed $value,PriceOperationDirection $operation): static
+    protected function applyAdjustment(PriceOperationType | string $key,mixed $value,PriceOperationDirection $operation): static
     {
         $value = NumericInputValidator::validate(
             value: $value,
             withPercentageRule: true
         );
 
+
         if(str_ends_with($value, '%')){
            $value = $this->toPercent($value);
-           $rounding_mode = config('price.rounding_mode');
-           $value = $this->amount->multipliedBy($value,$rounding_mode);
+           $rounding_mode = $this->priceOptions['roundingMode'];
+           $value = $this->price->multipliedBy($value,$rounding_mode);
+        }else{
+            $value = $this->toMoney($value);
         }
 
-        $this->amount = match($operation) {
-            PriceOperationDirection::INCREASE => $this->amount->plus($value),
-            PriceOperationDirection::DECREASE => $this->amount->minus($value)
+        $this->price = match($operation) {
+            PriceOperationDirection::INCREASE => $this->price->plus($value),
+            PriceOperationDirection::DECREASE => $this->price->minus($value)
         };
+
+        $this->addToPriceBreakdownCollection($key,$value);
 
         return $this;
     }
@@ -64,12 +99,64 @@ class PriceInteractions
     }
 
     /**
-     * Get the calculated price amount.
+     * Convert the given amount into a Money instance
+     * using the configured currency, scale, and rounding mode.
      *
+     * @param int|string $value The amount to convert.
      * @return Money
      */
-    public function calculate(): string
+    private function toMoney(int|string $value): Money
     {
-        return (string) $this->amount;
+        return Money::of(
+            amount: $value,
+            currency: $this->priceOptions['currency']->value,
+            context: new CustomContext($this->priceOptions['scale']),
+            roundingMode: $this->priceOptions['roundingMode']
+        );
+    }
+
+    /**
+     * Add a price operation and its corresponding amount to the breakdown collection.
+     *
+     * @param string|PriceOperationType $key The operation identifier.
+     * @param mixed $value The amount associated with the operation.
+     * 
+     * @return void
+     */
+    private function addToPriceBreakdownCollection(string | PriceOperationType $key,mixed $value): void
+    {
+        if($key instanceof PriceOperationType){
+            $key = $key->value;
+        }
+
+        $this->priceBreakdownCollection->put($key,$value);
+    }
+
+    /**
+     * Add the final calculated price to the breakdown collection.
+     *
+     * @return void
+     */
+    private function finalPrice(): void
+    {
+        $this->addToPriceBreakdownCollection(PriceOperationType::FINAL_PRICE,$this->price);
+    }
+
+    /**
+     * Get the price breakdown collection, including the final calculated price.
+     *
+     * @return PriceBreakdownCollection
+     */
+    public function breakdown(): PriceBreakdownCollection
+    {
+        $this->finalPrice();
+
+        $priceBreakdownCollection = $this->priceBreakdownCollection->map(function($money){
+            return app(PriceBreakdown::class,[
+                'money' => $money
+            ]);
+        });
+
+        return $priceBreakdownCollection;
     }
 }
