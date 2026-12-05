@@ -5,60 +5,50 @@ namespace Abolaradev\Price\Data;
 use Brick\Money\Money;
 
 /**
- * Represents a breakdown of a price with its monetary and formatting details.
+ * Represents an immutable breakdown of a monetary value.
  *
- * This class provides an immutable snapshot of a Money instance,
- * including its raw amount, currency information, formatted amount, and scale.
+ * Stores the original Money instance along with its amount,
+ * currency information, formatted representation, and decimal scale.
  */
 readonly class PriceBreakdown
 {
     /**
-     * The original Money instance.
-     */
-    public readonly Money $money;
-
-    /**
-     * The raw monetary amount as a string.
-     */
-    public readonly string $amount;
-
-    /**
-     * The currency information, including its name and code.
-     *
-     * @var array{
-     *     currency_name: string,
-     *     currency_code: string
-     * }
-     */
-    public readonly array $currency;
-
-    /**
-     * The formatted monetary amount based on the configured locale.
-     */
-    public readonly string $formattedAmount;
-
-    /**
-     * The decimal scale of the monetary amount.
-     */
-    public readonly int $scale;
-
-    /**
      * Create a new price breakdown instance.
      *
-     * Extracts monetary details and formatting information
-     * from the provided Money instance.
-     *
-     * @param Money $money The monetary value to represent.
+     * @param Money $money The original monetary value.
+     * @param string $amount The raw monetary amount as a decimal string.
+     * @param array $currency The currency name and code.
+     * @param string $formattedAmount The locale-formatted monetary amount.
+     * @param int $scale The number of decimal places in the amount.
      */
-    public function __construct(Money $money)
+    public function __construct(
+        public Money $money,
+        public string $amount,
+        public array $currency,
+        public string $formattedAmount,
+        public int $scale
+    ) {}
+
+    /**
+     * Create a price breakdown from a Money instance.
+     *
+     * Extracts the monetary details and formats the amount
+     * using the locale configured in the price settings.
+     *
+     * @param Money $money The monetary value to convert.
+     * @return static
+     */
+    public static function fromObject(Money $money): static
     {
-        $this->money = $money;
-        $this->amount = $money->getAmount()->toString();
-        $this->currency = [
-            'currency_name' => $money->getCurrency()->getName(),
-            'currency_code' => $money->getCurrency()->getCurrencyCode(),
-        ];
-        $this->formattedAmount = $money->formatToLocale(config('price.format_to_locale'));
-        $this->scale = $money->getAmount()->getScale();
+        return new self(
+            money: $money,
+            amount: $money->getAmount()->toString(),
+            currency: [
+                'currency_name' => $money->getCurrency()->getName(),
+                'currency_code' => $money->getCurrency()->getCurrencyCode(),
+            ],
+            formattedAmount: $money->formatToLocale(config('price.format_to_locale')),
+            scale: $money->getAmount()->getScale()
+        );
     }
 }
