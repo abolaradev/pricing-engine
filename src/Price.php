@@ -5,8 +5,6 @@ namespace Abolaradev\Price;
 use Abolaradev\Price\Services\NumericInputValidator;
 use Abolaradev\Price\Services\PriceCalculations;
 use Abolaradev\Price\Services\PriceOptions;
-use Brick\Money\Context\CustomContext;
-use Brick\Money\Money;
 
 /**
  *
@@ -38,27 +36,16 @@ class Price
     /**
      * Initialize the price calculation process.
      *
-     * Converts the given price options into a Money instance
-     * using the configured currency, scale, and rounding mode,
-     * then creates a PriceCalculations instance.
+     * Creates a PriceCalculations instance using the provided
+     * price options.
      *
      * @param PriceOptions $priceOptions The price configuration options.
-     * 
      * @return PriceCalculations
      */
     public function calculate(PriceOptions $priceOptions): PriceCalculations
     {
-        $priceOptionsToArray = $priceOptions->toArray();
-
-        $price = Money::of(
-            amount: $priceOptionsToArray['amount'],
-            currency: $priceOptionsToArray['currency']->value,
-            context: new CustomContext($priceOptionsToArray['scale']),
-            roundingMode: $priceOptionsToArray['roundingMode']
-        );
-
         return app(PriceCalculations::class, [
-            'price' => $price
+            'priceOptions' => $priceOptions->toArray()
         ]);
     }
 }
