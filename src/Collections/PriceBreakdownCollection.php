@@ -44,13 +44,23 @@ class PriceBreakdownCollection extends Collection
     }
 
     /**
-     * Get the profit breakdown.
+     * Get the markup breakdown.
      *
      * @return PriceBreakdown
      */
-    public function getProfit(): PriceBreakdown
+    public function getMarkup(): PriceBreakdown
     {
-        return $this->get(PriceOperationType::PROFIT->value);
+        return $this->get(PriceOperationType::MARKUP->value);
+    }
+
+    /**
+     * Get the margin breakdown.
+     *
+     * @return PriceBreakdown
+     */
+    public function getMargin(): PriceBreakdown
+    {
+        return $this->get(PriceOperationType::MARGIN->value);
     }
 
     /**
