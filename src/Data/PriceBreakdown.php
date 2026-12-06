@@ -51,4 +51,14 @@ readonly class PriceBreakdown
             scale: $money->getAmount()->getScale()
         );
     }
+
+    /**
+     * Get the formatted price amount.
+     *
+     * @return string The formatted price.
+     */
+    public function getPrice(): string
+    {
+        return $this->formattedAmount;
+    }
 }
