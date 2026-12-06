@@ -2,127 +2,160 @@
 
 namespace Abolaradev\Price\Services;
 
+use Abolaradev\Price\Enums\NumericInputMode;
 use Abolaradev\Price\Enums\PriceOperationDirection;
 use Abolaradev\Price\Enums\PriceOperationType;
 
-class PriceCalculations extends PriceInteractions
+/**
+ * Provides methods for applying price calculations and adjustments.
+ *
+ * Each operation can specify its calculation mode to determine
+ * which price serves as the basis for percentage-based calculations.
+ */
+class PriceCalculations extends AbstractPriceInteractions
 {
     /**
-     * Add tax to the current price.
+     * Apply a price adjustment and update the corresponding breakdown component.
+     *
+     * Validates the input value, converts percentage values into monetary amounts
+     * based on the base price, and applies the adjustment according to its direction.
+     *
+     * @param PriceOperationType|string $priceOperationType The type or identifier of the price operation.
+     * @param mixed $value The numeric or percentage adjustment value.
+     * @param PriceOperationDirection $priceOperationDirection The direction of the adjustment.
+     *
+     * @return static
+     *
+     * @throws InvalidNumericInputException If the input value is invalid.
+     */
+    private function applyAdjustment(
+        PriceOperationType|string $priceOperationType,
+        mixed $value,
+        PriceOperationDirection $priceOperationDirection,
+    ): static
+    {
+        $value = NumericInputValidator::validate(
+            value: $value,
+            mode: NumericInputMode::BOTH
+        );
+
+        if (str_ends_with($value, '%')) {
+            $toPercent = $this->toPercent($value);
+            $value = $this->basePrice->multipliedBy($toPercent, $this->roundingMode);
+        } else {
+            $value = $this->toMoney(
+                amount: $value,
+                currency: $this->priceBreakdown->currency['currency_code'],
+                scale: $this->priceBreakdown->scale,
+                roundingMode: $this->roundingMode
+            );
+        }
+
+        $this->operationAmount = match ($priceOperationDirection) {
+            PriceOperationDirection::INCREASE => $this->operationAmount->plus($value),
+            PriceOperationDirection::DECREASE => $this->operationAmount->minus($value)
+        };
+
+        $this->addToPriceBreakdownCollection($priceOperationType, $value);
+
+        return $this;
+    }
+    
+    /**
+     * Apply a tax to the price.
      *
      * @param mixed $value The tax amount or percentage.
-     *
+     * 
      * @return static
      */
-    public function tax(mixed $value): static
+    public function tax(mixed $value): static 
     {
         return $this->applyAdjustment(
-            key: PriceOperationType::TAX,
+            priceOperationType: PriceOperationType::TAX,
             value: $value,
-            operation: PriceOperationDirection::INCREASE
-        
+            priceOperationDirection: PriceOperationDirection::INCREASE,
         );
     }
 
     /**
-     * Add a fee to the current price.
+     * Apply a fee to the price.
      *
      * @param mixed $value The fee amount or percentage.
-     *
+     * 
      * @return static
      */
-    public function fee(mixed $value): static
-    {
-         return $this->applyAdjustment(
-            key: PriceOperationType::FEE,
-            value: $value,
-            operation: PriceOperationDirection::INCREASE
-        
-        );
-    }
-
-    /**
-     * Add profit to the current price.
-     *
-     * @param mixed $value The profit amount or percentage.
-     *
-     * @return static
-     */
-    public function profit(mixed $value): static
+    public function fee(mixed $value): static 
     {
         return $this->applyAdjustment(
-            key: PriceOperationType::PROFIT,
+            priceOperationType: PriceOperationType::FEE,
             value: $value,
-            operation: PriceOperationDirection::INCREASE
-        
+            priceOperationDirection: PriceOperationDirection::INCREASE,
         );
     }
 
     /**
-     * Add shipping costs to the current price.
+     * Apply shipping costs to the price.
      *
      * @param mixed $value The shipping cost amount or percentage.
-     *
+     * 
      * @return static
      */
-    public function shippingCost(mixed $value): static
+    public function shippingCost(mixed $value): static 
     {
         return $this->applyAdjustment(
-            key: PriceOperationType::SHIPPING_COST,
+            priceOperationType: PriceOperationType::SHIPPING_COST,
             value: $value,
-            operation: PriceOperationDirection::INCREASE
-        
+            priceOperationDirection: PriceOperationDirection::INCREASE,
         );
     }
 
     /**
-     * Apply a discount to the current price.
+     * Apply a discount to the price.
      *
      * @param mixed $value The discount amount or percentage.
-     *
+     * 
      * @return static
      */
-    public function discount(mixed $value): static
+    public function discount(mixed $value): static 
     {
         return $this->applyAdjustment(
-            key: PriceOperationType::DISCOUNT,
+            priceOperationType: PriceOperationType::DISCOUNT,
             value: $value,
-            operation: PriceOperationDirection::INCREASE
-        
+            priceOperationDirection: PriceOperationDirection::INCREASE,
         );
     }
 
     /**
-     * Increase the current price by a specified amount or percentage.
+     * Apply a custom price increase.
      *
+     * @param string $key The key identifying the price operation.
      * @param mixed $value The increase amount or percentage.
-     *
+     * 
      * @return static
      */
-    public function increase(string $key,mixed $value): static
+    public function increase(string $key,mixed $value): static 
     {
         return $this->applyAdjustment(
-            key: $key,
+            priceOperationType: $key,
             value: $value,
-            operation: PriceOperationDirection::INCREASE
-        
+            priceOperationDirection: PriceOperationDirection::INCREASE,
         );
     }
 
     /**
-     * Decrease the current price by a specified amount or percentage.
+     * Apply a custom price decrease.
      *
+     * @param string $key The key identifying the price operation.
      * @param mixed $value The decrease amount or percentage.
-     *
+     * 
      * @return static
      */
-    public function decrease(string $key,mixed $value): static
+    public function decrease(string $key,mixed $value): static 
     {
         return $this->applyAdjustment(
-            key: $key,
+            priceOperationType: $key,
             value: $value,
-            operation: PriceOperationDirection::INCREASE
-        
+            priceOperationDirection: PriceOperationDirection::DECREASE,
         );
     }
 }
