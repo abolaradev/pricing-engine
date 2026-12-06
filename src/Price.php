@@ -2,8 +2,10 @@
 
 namespace Abolaradev\Price;
 
+use Abolaradev\Price\Collections\PriceBreakdownCollection;
 use Abolaradev\Price\Data\PriceBreakdown;
 use Abolaradev\Price\Services\NumericInputValidator;
+use Abolaradev\Price\Services\PriceAggregator;
 use Abolaradev\Price\Services\PriceCalculations;
 use Abolaradev\Price\Services\PriceOptions;
 use Abolaradev\Price\Services\SellingPriceCalculator;
@@ -80,5 +82,22 @@ class Price
         return app(SellingPriceCalculator::class,[
             'priceBreakdown' => PriceBreakdown::fromObject($money)
         ]);       
+    }
+
+    /**
+     * Aggregate multiple price breakdown collections into a single collection.
+     *
+     * Creates a PriceAggregator instance and delegates the aggregation process
+     * to combine matching price operations and calculate the aggregated breakdown.
+     *
+     * @param PriceBreakdownCollection ...$items The price breakdown collections to aggregate.
+     *
+     * @return PriceBreakdownCollection The aggregated price breakdown.
+     */
+    public function aggregate(PriceBreakdownCollection ...$items): PriceBreakdownCollection
+    {
+        return app(PriceAggregator::class, [
+            'items' => $items
+        ])->aggregator();
     }
 }
