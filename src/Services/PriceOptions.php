@@ -3,7 +3,9 @@
 namespace Abolaradev\Price\Services;
 
 use Abolaradev\Price\Enums\Currency;
+use Abolaradev\Price\Traits\ConvertsToMoney;
 use Brick\Math\RoundingMode;
+use Brick\Money\Money;
 
 /**
  *
@@ -12,6 +14,8 @@ use Brick\Math\RoundingMode;
  */
 class PriceOptions
 {
+    use ConvertsToMoney;
+
     /**
      * The initial price amount.
      *
@@ -22,9 +26,9 @@ class PriceOptions
     /**
      * The currency used for the price.
      *
-     * @var Currency
+     * @var string|Currency
      */
-    private Currency $currency;
+    private string|Currency $currency;
 
     /**
      * The number of decimal places used for the price.
@@ -59,10 +63,10 @@ class PriceOptions
     /**
      * Set the currency for the price.
      *
-     * @param Currency $currency The currency to use.
+     * @param string|Currency $currency The currency to use.
      * @return static
      */
-    public function currency(Currency $currency): static
+    public function currency(string|Currency $currency): static
     {
         $this->currency = $currency;
 
@@ -81,27 +85,22 @@ class PriceOptions
 
         return $this;
     }
-
+           
     /**
-     * Set the rounding mode for price calculations.
+     * Get the monetary value as a Money instance.
      *
-     * @param RoundingMode $roundingMode The rounding mode to use.
-     * @return static
-     */
-    public function roundingMode(RoundingMode $roundingMode): static
-    {
-        $this->roundingMode = $roundingMode;
-
-        return $this;
-    }
-
-    /**
-     * Convert the price options into an associative array.
+     * Creates a Money object using the configured amount, currency,
+     * decimal scale, and rounding mode.
      *
-     * @return array<string, mixed>
+     * @return Money The monetary value.
      */
-    public function toArray(): array
+    public function getMoney(): Money 
     {
-        return get_object_vars($this);
+        return $this->toMoney(
+            amount: $this->amount,
+            currency: $this->currency->value,
+            scale: $this->scale,
+            roundingMode: $this->roundingMode
+        );
     }
 }
