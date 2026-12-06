@@ -2,30 +2,39 @@
 
 namespace Abolaradev\Price\Services;
 
+use Abolaradev\Price\Enums\NumericInputMode;
 use Abolaradev\Price\Exceptions\InvalidNumericInputException;
 
 /**
- * Validate numeric input values.
+ * Validates numeric and percentage input values.
  */
 class NumericInputValidator
 {
     /**
-     * Validate a numeric value with optional percentage support.
+     * Validate an input value based on the specified validation mode.
      *
      * @param int|string $value The value to validate.
-     * @param bool $withPercentageRule Whether percentage values are allowed.
+     * @param NumericInputMode $mode The allowed input format.
      *
-     * @throws \Abolaradev\Price\Exceptions\InvalidNumericInputException If the given value is not a valid numeric or percentage input.
+     * @throws InvalidNumericInputException If the input does not match the specified mode.
      *
      * @return int|string
      */
-    public static function validate(int|string $value, bool $withPercentageRule = false): int|string
-    {
-        $numeric = preg_match('/^-?\d+(?:\.\d+)?$/', $value) === 1;
-        $percentage = $withPercentageRule && preg_match('/^-?\d+(?:\.\d+)?%$/', $value) === 1;
+    public static function validate(
+        int|string $value,NumericInputMode $mode = NumericInputMode::NUMERIC
+    ): int|string {
+        $numeric = preg_match('/^-?\d+(?:\.\d+)?$/', (string) $value) === 1;
 
-        if (! $numeric && ! $percentage) {
-            throw new InvalidNumericInputException($value);
+        $percentage = preg_match('/^-?\d+(?:\.\d+)?%$/', (string) $value) === 1;
+
+        $isValid = match ($mode) {
+            NumericInputMode::NUMERIC => $numeric,
+            NumericInputMode::PERCENTAGE => $percentage,
+            NumericInputMode::BOTH => $numeric || $percentage,
+        };
+
+        if (! $isValid) {
+            throw new InvalidNumericInputException($value,$mode->value);
         }
 
         return $value;
