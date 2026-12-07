@@ -57,7 +57,7 @@ readonly class PriceBreakdown
      *
      * @return string The formatted price.
      */
-    public function getPrice(): string
+    public function getFormattedAmount(): string
     {
         return $this->formattedAmount;
     }
