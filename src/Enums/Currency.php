@@ -169,9 +169,6 @@ enum Currency: string
     /** Currency of Iran (Iranian Rial) */
     case IRR = 'IRR';
 
-    /** Currency of Iran (Iranian Toman) */
-    case IRT = 'IRT';
-
     /** Currency of Iraq */
     case IQD = 'IQD';
 
