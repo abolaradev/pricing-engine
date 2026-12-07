@@ -98,7 +98,7 @@ class PriceOptions
     {
         return $this->toMoney(
             amount: $this->amount,
-            currency: $this->currency->value,
+            currency: $this->currency,
             scale: $this->scale,
             roundingMode: $this->roundingMode
         );

@@ -45,8 +45,8 @@ class PriceCalculations extends AbstractPriceInteractions
         } else {
             $value = $this->toMoney(
                 amount: $value,
-                currency: $this->priceBreakdown->currency['currency_code'],
-                scale: $this->priceBreakdown->scale,
+                currency: $this->basePrice->getCurrency(),
+                scale: $this->basePrice->getAmount()->getScale(),
                 roundingMode: $this->roundingMode
             );
         }

@@ -37,11 +37,6 @@ abstract class AbstractPriceInteractions
     protected Money $finalPrice;
 
     /**
-     * The original price breakdown containing monetary configuration and details.
-     */
-    protected PriceBreakdown $priceBreakdown;
-
-    /**
      * The rounding mode used for monetary calculations.
      */
     protected RoundingMode $roundingMode;
@@ -61,14 +56,12 @@ abstract class AbstractPriceInteractions
      */
     public function __construct(PriceBreakdown $priceBreakdown)
     {
-        $this->priceBreakdown = $priceBreakdown;
-        $this->basePrice = $this->priceBreakdown->money;
+        $this->basePrice = $priceBreakdown->money;
         $this->roundingMode = config('price.rounding_mode');
-
         $this->operationAmount = $this->toMoney(
             amount: 0,
-            currency: $this->priceBreakdown->currency['currency_code'],
-            scale: $this->priceBreakdown->scale,
+            currency: $this->basePrice->getCurrency(),
+            scale: $this->basePrice->getAmount()->getScale(),
             roundingMode: $this->roundingMode
         );
 
