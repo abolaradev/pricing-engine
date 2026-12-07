@@ -2,20 +2,32 @@
 
 namespace Abolaradev\Price;
 
+use Abolaradev\Price\Services\CurrencyManager;
 use Illuminate\Support\ServiceProvider;
 
-class priceServiceProvider extends ServiceProvider
+class PriceServiceProvider extends ServiceProvider
 {
      /**
      * Register any application services.
      */
     public function register(): void
     {
-        // Merge package configuration.
-        $this->mergeConfigFrom(
-            __DIR__.'/../config/pricing-engine.php',
-            'pricing-engine'
+        // Register custom currencies here ...
+        CurrencyManager::register(
+            currencyCode: 'USDT',
+            currencyName: 'Tether'
         );
+
+        CurrencyManager::register(
+            currencyCode: 'تومان',
+            currencyName: 'Iranian Tooman',
+        );
+
+         // Merge package configuration.
+        $this->mergeConfigFrom(
+            __DIR__.'/../config/price.php',
+            'price'
+        );      
     }
 
     /**
@@ -28,9 +40,14 @@ class priceServiceProvider extends ServiceProvider
             return;
         }
 
+        // Publish the service provider file
+        $this->publishes([
+            __DIR__.'/../src/PriceServiceProvider.php' => app_path('Providers/PriceServiceProvider.php'),
+        ], ['price','price-provider']);
+
         // Publish the package configuration file
         $this->publishes([
-            __DIR__.'/../config/pricing-engine.php' => config_path('pricing-engine.php'),
-        ], ['pricing-engine', 'pricing-engine-config']);
+            __DIR__.'/../config/price.php' => config_path('price.php'),
+        ], ['price', 'price-config']);
     }
 }
