@@ -109,7 +109,7 @@ class PriceOptions
      *
      * @return string
      */
-    public function getPrice(): string 
+    public function getFormattedAmount(): string 
     {
         $money = $this->getMoney();
 
