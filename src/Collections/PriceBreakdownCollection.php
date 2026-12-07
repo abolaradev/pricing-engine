@@ -2,6 +2,7 @@
 
 namespace Abolaradev\Price\Collections;
 
+use Abolaradev\Price\Contracts\HasPrice;
 use Abolaradev\Price\Data\PriceBreakdown;
 use Abolaradev\Price\Enums\PriceOperationType;
 use Illuminate\Support\Collection;
@@ -11,7 +12,7 @@ use Illuminate\Support\Collection;
  *
  * Provides dedicated methods for retrieving individual price components.
  */
-class PriceBreakdownCollection extends Collection
+class PriceBreakdownCollection extends Collection implements HasPrice
 {
     /**
      * Get the initial price breakdown.

@@ -3,6 +3,7 @@
 namespace Abolaradev\Price\Services;
 
 use Abolaradev\Price\Collections\PriceBreakdownCollection;
+use Abolaradev\Price\Contracts\HasPrice;
 use Abolaradev\Price\Data\PriceBreakdown;
 use Abolaradev\Price\Enums\PriceOperationType;
 use Abolaradev\Price\Traits\ConvertsPercentageToDecimal;
@@ -17,7 +18,7 @@ use Closure;
  * Handles monetary values, percentage conversions, and price breakdowns
  * used by selling price and price calculation services.
  */
-abstract class AbstractPriceInteractions
+abstract class AbstractPriceInteractions implements HasPrice
 {
     use ConvertsToMoney, ConvertsPercentageToDecimal;
 
@@ -141,5 +142,29 @@ abstract class AbstractPriceInteractions
         return $this->priceBreakdownCollection->map(function ($money) {
             return PriceBreakdown::fromObject($money);
         });
+    }
+    
+    /**
+     * Get the price amount.
+     *
+     * @return string
+     */
+    public function getAmount(): string
+    {
+        return $this->breakdown()
+                    ->getFinalPrice()
+                    ->getAmount();
+    }
+    
+    /**
+     * Get the formatted price amount.
+     *
+     * @return string
+     */
+    public function getFormattedAmount(): string
+    {
+        return $this->breakdown()
+                    ->getFinalPrice()
+                    ->getFormattedAmount();
     }
 }

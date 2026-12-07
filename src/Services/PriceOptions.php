@@ -2,6 +2,7 @@
 
 namespace Abolaradev\Price\Services;
 
+use Abolaradev\Price\Contracts\HasPrice;
 use Abolaradev\Price\Enums\Currency;
 use Abolaradev\Price\Traits\ConvertsToMoney;
 use Brick\Math\RoundingMode;
@@ -12,7 +13,7 @@ use Brick\Money\Money;
  * Defines the configuration options and attributes of a price,
  * including its amount, currency, scale, and rounding mode.
  */
-class PriceOptions
+class PriceOptions implements HasPrice
 {
     use ConvertsToMoney;
 
@@ -102,6 +103,16 @@ class PriceOptions
             scale: $this->scale,
             roundingMode: $this->roundingMode
         );
+    }
+    
+    /**
+     * Get the price amount.
+     *
+     * @return string
+     */
+    public function getAmount(): string
+    {
+        return $this->amount;
     }
 
     /**

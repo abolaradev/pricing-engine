@@ -2,6 +2,7 @@
 
 namespace Abolaradev\Price\Data;
 
+use Abolaradev\Price\Contracts\HasPrice;
 use Brick\Money\Money;
 
 /**
@@ -10,7 +11,7 @@ use Brick\Money\Money;
  * Stores the original Money instance along with its amount,
  * currency information, formatted representation, and decimal scale.
  */
-readonly class PriceBreakdown
+readonly class PriceBreakdown implements HasPrice
 {
     /**
      * Create a new price breakdown instance.
@@ -50,6 +51,16 @@ readonly class PriceBreakdown
             formattedAmount: $money->formatToLocale(config('price.format_to_locale')),
             scale: $money->getAmount()->getScale()
         );
+    }
+    
+    /**
+     * Get the price amount.
+     *
+     * @return string
+     */
+    public function getAmount(): string
+    {
+        return $this->amount;
     }
 
     /**
