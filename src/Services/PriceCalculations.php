@@ -40,8 +40,8 @@ class PriceCalculations extends AbstractPriceInteractions
         );
 
         if (str_ends_with($value, '%')) {
-            $toPercent = $this->toPercent($value);
-            $value = $this->basePrice->multipliedBy($toPercent, $this->roundingMode);
+            $toDecimal =PercentageFormatter::toDecimal($value);
+            $value = $this->basePrice->multipliedBy($toDecimal, $this->roundingMode);
         } else {
             $value = $this->toMoney(
                 amount: $value,

@@ -25,9 +25,9 @@ class SellingPriceCalculator extends AbstractPriceInteractions
             mode: NumericInputMode::PERCENTAGE
         );
 
-        return $this->calculatePercentageValues($value, function ($toPercent) {
+        return $this->calculatePercentageValues($value, function ($toDemical) {
             $this->operationAmount = $this->basePrice->multipliedBy(
-                $toPercent,
+                $toDemical,
                 $this->roundingMode
             );
 
@@ -56,15 +56,15 @@ class SellingPriceCalculator extends AbstractPriceInteractions
             mode: NumericInputMode::PERCENTAGE
         );
 
-        return $this->calculatePercentageValues($value, function ($toPercent) {
+        return $this->calculatePercentageValues($value, function ($toDemical) {
             // A margin of 100% or higher results in an invalid selling price.
-            if ($toPercent >= 1) {
+            if ($toDemical >= 1) {
                 throw new InvalidMarginException;
             }
 
             // Calculate the selling price required to achieve the desired margin.
             $sellingPrice = $this->basePrice->dividedBy(
-                BigDecimal::one()->minus($toPercent),
+                BigDecimal::one()->minus($toDemical),
                 $this->roundingMode
             );
 

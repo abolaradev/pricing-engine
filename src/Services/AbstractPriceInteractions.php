@@ -6,7 +6,6 @@ use Abolaradev\Price\Collections\PriceBreakdownCollection;
 use Abolaradev\Price\Contracts\HasPrice;
 use Abolaradev\Price\Data\PriceBreakdown;
 use Abolaradev\Price\Enums\PriceOperationType;
-use Abolaradev\Price\Traits\ConvertsPercentageToDecimal;
 use Abolaradev\Price\Traits\ConvertsToMoney;
 use Brick\Math\RoundingMode;
 use Brick\Money\Money;
@@ -20,7 +19,7 @@ use Closure;
  */
 abstract class AbstractPriceInteractions implements HasPrice
 {
-    use ConvertsToMoney, ConvertsPercentageToDecimal;
+    use ConvertsToMoney;
 
     /**
      * The original price before applying any adjustments.
@@ -105,9 +104,9 @@ abstract class AbstractPriceInteractions implements HasPrice
         mixed $value,
         Closure $callable
     ): static {
-        $toPercent = $this->toPercent($value);
+        $toDemical = PercentageFormatter::toDecimal($value);
 
-        $callable($toPercent);
+        $callable($toDemical);
 
         return $this;
     }
