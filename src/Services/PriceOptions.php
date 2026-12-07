@@ -103,4 +103,16 @@ class PriceOptions
             roundingMode: $this->roundingMode
         );
     }
+
+    /**
+     * Get the formatted price.
+     *
+     * @return string
+     */
+    public function getPrice(): string 
+    {
+        $money = $this->getMoney();
+
+        return $money->formatToLocale(config('price.format_to_locale'));
+    }
 }
