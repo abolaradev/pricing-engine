@@ -17,7 +17,7 @@ composer require abolaradev/pricing-engine
 Publish the package files using:
 
 ```bash
-php abolaradev vendor:publish --tag=price
+php artisan vendor:publish --tag=price
 ```
 
 This command publishes the following files:
