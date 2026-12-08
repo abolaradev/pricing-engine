@@ -75,6 +75,16 @@ class PriceBreakdownCollection extends Collection implements HasPrice
     }
 
     /**
+     * Get the shipping cost breakdown.
+     *
+     * @return PriceBreakdown|PriceBreakdownCollection
+     */
+    public function getDiscount(): PriceBreakdown|PriceBreakdownCollection
+    {
+        return $this->get(PriceOperationType::DISCOUNT->value);
+    }
+
+    /**
      * Get the final price breakdown.
      *
      * @return PriceBreakdown|PriceBreakdownCollection
